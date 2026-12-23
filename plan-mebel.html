@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Схема мебели</title>
+<style>
+:root{--ink:#22313a;--bg:#f6f3ec;--wall:#2f3e46;--have:#2e8b57;--new:#2f6fb0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+header{padding:18px 24px 6px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline}
+h1{font-size:24px;margin:0}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.lg span{display:flex;align-items:center;gap:6px}
+.lg i{width:22px;height:13px;border:2px solid;border-radius:2px}
+.layers{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:14px;padding:0 24px 6px}
+.layers label{display:flex;align-items:center;gap:5px;background:#fff;border:1px solid #ddd6c8;border-radius:8px;padding:3px 9px;cursor:pointer;user-select:none}
+.layers i{width:10px;height:10px;border-radius:50%}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:8px 24px 24px}
+svg{width:100%;height:auto;background:#fff;border:1px solid #ddd6c8;border-radius:10px}
+svg [data-id]{cursor:help}
+aside h2{font-size:16px;margin:4px 0 6px}
+aside ul{margin:0 0 14px;padding-left:18px}
+aside li{margin:4px 0}
+.q{background:#fff6dc;border:1px solid #ead9a6;border-radius:8px;padding:10px 12px}
+#tip{position:fixed;z-index:9;pointer-events:none;max-width:330px;background:#22313a;color:#f3efe6;border-radius:8px;padding:8px 11px;font-size:13px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#tip b{display:block;font-size:14px}#tip em{font-style:normal;color:#b8c7cd}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;font-size:13px}
+.kinds span{display:flex;align-items:center;gap:6px}.kinds img{width:20px;height:20px;flex:none}
+#spec{padding:0 24px 40px}
+#spec h2{font-size:19px;margin:26px 0 8px}
+#spec p{max-width:1000px}
+table{border-collapse:collapse;background:#fff;font-size:13px;width:100%}
+th,td{border:1px solid #e3dccd;padding:4px 7px;text-align:left;vertical-align:top}
+th{background:#efe9dc;position:sticky;top:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td img{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.ok{color:#2e8b57;font-weight:700}.bad{color:#c0392b;font-weight:700}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Схема мебели и электрики — вид сверху</h1>
+  <div class="lg">
+    <span><i style="border-color:#2e8b57;background:#e3f3e8"></i>уже есть</span>
+    <span><i style="border-color:#2f6fb0;background:#e4eef9"></i>предлагаю</span>
+    <span><i style="border-color:#999;background:#eee"></i>радиатор / конвектор</span>
+    <span><i style="border-color:#c0392b;background:#fff"></i>свободный проход, см</span>
+  </div>
+</header>
+<div class="layers" id="layers"></div>
+<details style="padding:0 24px 6px"><summary style="cursor:pointer;font-weight:700">Условные обозначения</summary><div class="kinds" id="kinds" style="padding:8px 0"></div></details>
+<main>
+  <svg id="s" viewBox="-40 -80 1600 1010"></svg>
+  <aside>
+    <h2>Что изменил и почему</h2>
+    <ul>
+      <li><b>Ввод однофазный 15 кВт</b> (≈ 63 А). Отдельный вводной щит больше не нужен: всё помещается в ваш ЩР на 54 модуля с запасом ~25 %.</li>
+      <li><b>Варочная — снова одна фаза:</b> C32, кабель 3×6. <b>Котёл 9 кВт</b> на одной фазе — 39 А: C40, кабель 3×10.</li>
+      <li><b>Котёл + варочная + духовка = 80+ А при вводе 63 А.</b> Поэтому реле приоритета в ЩР через контакторы снимает ступени котла, пока на кухне готовят. Дом остывает медленно, за час готовки это незаметно.</li>
+      <li><b>Климат как в Лулео (−30 °C):</b> теплопотери ~7–8 кВт [ДОПУЩЕНИЕ по утеплению] — котла 9 кВт хватает. Все проходы через потолок — герметичные, чтобы не порвать пароизоляцию (влага в эковате). Воздуховоды на чердаке утеплены.</li>
+      <li><b>Пол по лагам не утеплён</b> — через него уходит ~47 % тепла, котла 9 кВт хватает только до −16 °C. Утеплить снизу из подполья: минвата 200 мм между лагами, снизу ветрозащитная паропроницаемая мембрана, сетка от грызунов, подшивка рейкой. Тогда расход на отопление ~17 800 кВт·ч в год вместо ~35 000. Трубы в подполье — в утеплителе и с греющим кабелем (Q24).</li>
+      <li><b>Вода:</b> скважина ~30 м, насос уже есть (линия заложена до 1,5 кВт). Труба на глубине ~1,9 м (промерзание до 1,7 м), ввод через пол в котельной в восточном углу, с греющим кабелем (Q24). Насосная станция и краны с приводом — там же (Q23). Выпуск канализации за ванной тоже с греющим кабелем.</li>
+      <li><b>Люк на чердак</b> — по центру полухолодного коридора: выключатель чердака рядом, извещатель сдвинут. От люка — ходовые трапы к распаечным коробкам.</li>
+      <li><b>Калитки нет</b> — резервную трубу к ней убрал.</li>
+      <li><b>Стеллаж у входа в полухолодный коридор убран:</b> он мешал входной двери открываться.</li>
+      <li><b>От столба ~30 м</b> (63 А): медь 3×16 в земле в трубе или СИП-4 4×16. Потеря напряжения ≈ 2–3 %.</li>
+      <li><b>Ванная:</b> плитка уже лежит, тёплый пол не делаем (R3 убран). Вместо электрического полотенцесушителя — <b>комбинированный</b>: зимой греет от котла (обогрев ванной), летом — от ТЭНа 300 Вт.</li>
+      <li><b>Кухня:</b> холодильник в нише у перегородки, рядом рабочий модуль 57 см. Вытяжка — канал Ø150 через чердак на крышу. Подвес над столом: низ на 1,5 м.</li>
+      <li><b>Детская:</b> стол сдвинут на 10 см к окну, чтобы поместился выключатель у двери. Розетки под настольные лампы — слева от каждого места.</li>
+      <li><b>Котельная:</b> розетку насоса убрал — насос встроен в электрокотёл.</li>
+      <li><b>Кондиционеры:</b> резервные выводы R1, R2 на наружных стенах.</li>
+    </ul>
+    <div class="q"><b>Осталось уточнить:</b>
+      <ul>
+        <li>Мощность насоса — посмотреть шильдик на насосе или в щитке скважины.</li>
+        <li>Есть ли ночной тариф? Тогда водонагреватель и часть отопления — ночью.</li>
+      </ul>
+    </div>
+  </aside>
+</main>
+<section id="spec"></section>
+<div id="tip"></div>
+<script src="house-data.js"></script>
+<script>
+{
+const HD = window.HOUSE;
+const s = document.getElementById('s');
+const ns = 'http://www.w3.org/2000/svg';
+const layerG = {};
+const el = (t, a, txt, parent = s) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; parent.appendChild(e); return e; };
+const lay = id => layerG[id] || (layerG[id] = el('g', { 'data-layer': id }));
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PX = x => x * 100 + 58, PY = z => z * 100 + 60;
+
+/* план в сантиметрах (1 единица = 1 см) */
+const ROOMS = [
+  ['Кухня-гостиная', '17,76', 576, 465, 1032, 853], ['Детская', '18,55', 88, 447, 546, 853], ['Спальня', '14,95', 88, 90, 546, 417],
+  ['Коридор', '7,80', 576, 277, 1032, 447], ['Гардероб', '2,40', 880, 90, 1032, 247], ['Ванная', '4,51', 576, 90, 862, 247],
+  ['Котельная', '10,81', 1261, 90, 1458, 637], ['Полухол. коридор', '9,23', 1062, 90, 1231, 637],
+];
+const WALLS = [
+  { r: [58, 60, 1488, 90], op: [[255, 380, 'w'], [720, 776, 'w'], [1113, 1213, 'd']] },
+  { r: [58, 90, 88, 853], op: [[637, 751, 'w']] },
+  { r: [58, 853, 1062, 883], op: [[254, 379, 'w'], [742, 867, 'w']] },
+  { r: [1032, 90, 1062, 853], op: [[327, 427, 'd']] },
+  { r: [1062, 637, 1488, 667], op: [[1113, 1213, 'd']] },
+  { r: [1458, 90, 1488, 637], op: [[160, 277, 'w'], [452, 569, 'w']] },
+  { r: [546, 90, 576, 853], op: [[301, 389, 'd'], [505, 635, 'd']] },
+  { r: [88, 417, 546, 447] },
+  { r: [576, 247, 1032, 277], op: [[753, 823, 'd'], [903, 973, 'd']] },
+  { r: [862, 90, 880, 247] },
+  { r: [576, 447, 1032, 465], op: [[596, 756, 'a']] },
+  { r: [1231, 90, 1261, 637], op: [[317, 410, 'd']] },
+];
+const DOORS = [ // петля, направление закрытой створки, направление открытой, ширина
+  [1113, 75, [1, 0], [0, -1], 100], [1113, 652, [1, 0], [0, 1], 100], [1246, 317, [0, 1], [-1, 0], 93], [1047, 327, [0, 1], [1, 0], 100],
+  [561, 505, [0, 1], [1, 0], 65], [561, 635, [0, -1], [1, 0], 65], [561, 389, [0, -1], [1, 0], 88], [823, 262, [-1, 0], [0, 1], 70], [973, 262, [-1, 0], [0, 1], 70],
+];
+// [x, y, w, h, подпись, тип, вертикальная подпись]  тип: e — уже есть, p — предлагаю, r — радиатор, t — ТВ
+const F = [
+  // ванная (ваше)
+  [578, 92, 78, 78, 'Душ 80×80', 'e'], [578, 193, 63, 42, 'Унитаз', 'e'], [722, 92, 58, 58, 'Стир. 60', 'e'], [783, 92, 79, 43, 'Раковина 80', 'e'],
+  [670, 239, 60, 6, '', 'p'],
+  // кухня: холодильник в нише у перегородки, рабочий модуль, плита, шкаф, ПММ, угол, мойка
+  [974, 466, 58, 60, 'Холод.', 'e'], [974, 526, 58, 56, 'Модуль', 'p', 1], [974, 582, 58, 60, 'Плита', 'e'], [974, 642, 58, 60, 'Шкаф', 'e', 1], [976, 704, 54, 56, 'ПММ 60', 'p', 1],
+  [942, 763, 90, 90, 'Угол 90', 'e'], [883, 793, 59, 60, 'Мойка', 'e'],
+  // кухня-гостиная
+  [730, 650, 120, 80, 'Стол 120×80', 'p'], [745, 605, 45, 45, '', 'p'], [805, 605, 45, 45, '', 'p'], [745, 753, 45, 45, '', 'p'], [805, 753, 45, 45, '', 'p'], [672, 668, 45, 45, '', 'p'],
+  [790, 465, 110, 10, '', 't'],
+  // детская
+  [105, 447, 90, 200, 'Кровать 90×200', 'p', 1], [245, 447, 90, 200, 'Кровать 90×200', 'p', 1], [200, 447, 40, 40, 'Тумба', 'p', 1], [340, 447, 40, 40, 'Тумба', 'p', 1],
+  [486, 653, 60, 200, 'Стол на двоих 200×60', 'p', 1], [436, 681, 45, 45, '', 'p'], [436, 781, 45, 45, '', 'p'],
+  [385, 447, 160, 60, 'Шкаф 160×60', 'p'],
+  // спальня
+  [88, 155, 200, 160, 'Кровать 160×200', 'p'], [88, 108, 40, 45, '', 'p'], [88, 320, 40, 45, '', 'p'],
+  [308, 357, 180, 60, 'Шкаф 180×60', 'p'], [501, 155, 45, 120, 'Комод, ТВ', 'p', 1], [375, 100, 120, 60, 'Рабочий стол', 'p'], [412, 168, 45, 45, '', 'p'],
+  // коридор
+  [780, 412, 120, 35, 'Обувница', 'p'], [915, 412, 100, 35, 'Банкетка', 'p'],
+  // гардероб
+  [880, 90, 152, 55, 'Полки/штанга', 'p'], [977, 145, 55, 102, 'Полки', 'p', 1],
+  // полухолодный коридор
+  [1062, 450, 40, 120, 'Скамья', 'p', 1], [1118, 320, 60, 90, 'Люк', 'z'],
+  // котельная-мастерская
+  [1355, 92, 36, 26, 'Котёл', 'p'], [1261, 215, 60, 60, 'Сушка', 'p'], [1388, 285, 70, 160, 'Верстак', 'p', 1], [1280, 592, 160, 45, 'Стеллаж', 'p'],
+  // радиаторы и конвектор
+  [270, 90, 95, 9, '', 'r'], [88, 650, 9, 90, '', 'r'], [285, 844, 90, 9, '', 'r'], [748, 844, 115, 9, '', 'r'], [1449, 185, 9, 65, '', 'r'], [1022, 280, 10, 45, '', 'r'], [1222, 180, 9, 100, '', 'r'],
+];
+const CIRC = [[1426, 124, 28, 'Водонагр.', 'p'], [250, 750, 72, 'игровая зона', 'z']];
+const CLEAR = [ // размерные линии проходов
+  [850, 690, 974, 690], [915, 475, 915, 650], [576, 800, 730, 800], [150, 647, 150, 853], [195, 690, 245, 690], [520, 275, 520, 357], [1321, 130, 1321, 215]
+];
+
+// полы
+ROOMS.forEach(([n, a, x1, y1, x2, y2]) => el('rect', { x: x1, y: y1, width: x2 - x1, height: y2 - y1, fill: ['Котельная', 'Полухол. коридор'].includes(n) ? '#eef2f2' : '#fbf6ec' }));
+// стены и окна
+WALLS.forEach(({ r: [x1, y1, x2, y2], op = [] }) => {
+  const hz = x2 - x1 >= y2 - y1; let cur = hz ? x1 : y1; const end = hz ? x2 : y2;
+  const seg = (a, b, fill) => { if (b - a < .5) return; hz ? el('rect', { x: a, y: y1, width: b - a, height: y2 - y1, fill }) : el('rect', { x: x1, y: a, width: x2 - x1, height: b - a, fill }); };
+  op.slice().sort((p, q) => p[0] - q[0]).forEach(([a, b, t]) => { seg(cur, a, '#2f3e46'); if (t === 'w') { seg(a, b, '#bfe0ec'); hz ? el('line', { x1: a, y1: (y1 + y2) / 2, x2: b, y2: (y1 + y2) / 2, stroke: '#3d7f99', 'stroke-width': 2 }) : el('line', { x1: (x1 + x2) / 2, y1: a, x2: (x1 + x2) / 2, y2: b, stroke: '#3d7f99', 'stroke-width': 2 }); } cur = b; });
+  seg(cur, end, '#2f3e46');
+});
+// перегородка на деревянном каркасе — штриховка
+el('rect', { x: 576, y: 447, width: 456, height: 18, fill: 'url(#hatch)', opacity: .9 });
+// двери
+DOORS.forEach(([hx, hy, cd, od, L]) => {
+  const cx = hx + cd[0] * L, cy = hy + cd[1] * L, ox = hx + od[0] * L, oy = hy + od[1] * L, sw = cd[0] * od[1] - cd[1] * od[0] > 0 ? 1 : 0;
+  el('path', { d: `M${cx} ${cy} A${L} ${L} 0 0 ${sw} ${ox} ${oy}`, fill: 'none', stroke: '#8a9aa3', 'stroke-width': 1.5, 'stroke-dasharray': '6 5' });
+  el('line', { x1: hx, y1: hy, x2: ox, y2: oy, stroke: '#2f3e46', 'stroke-width': 4 });
+});
+// мебель
+const ST = { e: ['#e3f3e8', '#2e8b57'], p: ['#e4eef9', '#2f6fb0'], r: ['#e6e6e6', '#999'], z: ['#f1f7fb', '#9cc3dd'], t: ['#f3f3f3', '#8a8a8a'] };
+CIRC.filter(c => c[4] === 'z').forEach(([x, y, r, t, k]) => { el('circle', { cx: x, cy: y, r, fill: ST[k][0], stroke: ST[k][1], 'stroke-width': 2, 'stroke-dasharray': '8 6' }, null, lay('furn')); el('text', { x, y: y + 5, 'text-anchor': 'middle', 'font-size': 15, fill: '#5d8fb0' }, t, lay('furn')); });
+F.forEach(([x, y, w, h, t, k, vert]) => {
+  const g = lay(k === 'r' ? 'rad' : 'furn');
+  el('rect', { x, y, width: w, height: h, rx: 3, fill: ST[k][0], stroke: ST[k][1], 'stroke-width': 2.5, 'stroke-dasharray': k === 't' ? '6 4' : 'none' }, null, g);
+  if (t) { const tx = el('text', { x: x + w / 2, y: y + h / 2 + 5, 'text-anchor': 'middle', 'font-size': Math.min(15, (vert ? h : w) / (t.length * .55)), 'font-weight': 600, fill: ST[k][1] }, t, g); if (vert) tx.setAttribute('transform', `rotate(-90 ${x + w / 2} ${y + h / 2})`); }
+});
+CIRC.filter(c => c[4] !== 'z').forEach(([x, y, r, t, k]) => { el('circle', { cx: x, cy: y, r, fill: ST[k][0], stroke: ST[k][1], 'stroke-width': 2.5 }, null, lay('furn')); el('text', { x, y: y + 48, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: ST[k][1] }, t, lay('furn')); });
+el('text', { x: 845, y: 494, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#8a8a8a' }, 'ТВ на стене', lay('furn'));
+// подписи комнат
+const LP = { 'Кухня-гостиная': [830, 545], 'Детская': [300, 690], 'Спальня': [330, 255], 'Коридор': [690, 330], 'Гардероб': [928, 205], 'Ванная': [700, 205], 'Котельная': [1330, 400], 'Полухол. коридор': [1146, 200] };
+ROOMS.forEach(([n, a]) => { const [x, y] = LP[n], fs = n.length > 10 || n === 'Гардероб' ? 16 : 20; if (n === 'Полухол. коридор') { el('text', { x, y: y - 18, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 800, fill: '#22313a', opacity: .75 }, 'Полухолодный'); el('text', { x, y, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 800, fill: '#22313a', opacity: .75 }, 'коридор'); } else el('text', { x, y, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 800, fill: '#22313a', opacity: .75 }, n); el('text', { x, y: y + 20, 'text-anchor': 'middle', 'font-size': 14, fill: '#6b7a82' }, a + ' м²'); });
+// компас и подписи входов
+{ const g = el('g', { transform: 'translate(1530 -30)' }); el('circle', { r: 30, fill: '#fff', stroke: '#2f3e46', 'stroke-width': 2 }, null, g); el('path', { d: 'M0 -26L7 0H-7z', fill: '#c0392b' }, null, g); el('path', { d: 'M0 26L7 0H-7z', fill: '#8a9aa3' }, null, g);
+  [['В', 0, -36], ['З', 0, 46], ['С', -44, 5], ['Ю', 44, 5]].forEach(([t, x, y]) => el('text', { x, y, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#2f3e46' }, t, g)); }
+el('text', { x: 1163, y: 905, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#2f3e46' }, '↑ ВХОД (запад)');
+el('text', { x: 1163, y: -40, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#6b7a82' }, 'дверь во двор (восток) ↓');
+el('text', { x: 804, y: 461, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#7a5a00' }, 'каркас + ГКЛ: металлорукав');
+// проходы
+CLEAR.forEach(([x1, y1, x2, y2]) => {
+  const g = lay('furn');
+  el('line', { x1, y1, x2, y2, stroke: '#c0392b', 'stroke-width': 1.8, 'marker-start': 'url(#ar)', 'marker-end': 'url(#ar)' }, null, g);
+  const d = Math.round(Math.hypot(x2 - x1, y2 - y1)), hz = Math.abs(x2 - x1) > Math.abs(y2 - y1);
+  el('text', { x: (x1 + x2) / 2 + (hz ? 0 : 6), y: (y1 + y2) / 2 + (hz ? -6 : 5), 'text-anchor': hz ? 'middle' : 'start', 'font-size': 14, 'font-weight': 700, fill: '#c0392b' }, d, g);
+});
+const defs = document.createElementNS(ns, 'defs'); defs.innerHTML = '<marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#e8c36a"/><line x1="0" y1="0" x2="0" y2="8" stroke="#7a5a00" stroke-width="3"/></pattern>'; s.prepend(defs);
+
+/* ---------- электрика из house-data.js ---------- */
+const CALC = HD.calc(), REC = {};
+// трассы: проекция на план (чердак), силовые — сплошные, слаботочные — пунктир
+[...HD.PW, 'lvr'].forEach(id => lay(id));
+CALC.R.segs.forEach(sg => {
+  const G = HD.GROUP[sg.g], pts = sg.pts.map(p => `${PX(p[0]).toFixed(1)},${PY(p[2]).toFixed(1)}`).join(' ');
+  el('polyline', { points: pts, fill: 'none', stroke: G.c, 'stroke-width': sg.L !== 'lvr' ? 2.6 : 1.8, 'stroke-dasharray': sg.L === 'lvr' ? '7 4' : G.t === 'res' ? '3 4' : 'none', 'stroke-linejoin': 'round', opacity: .85, 'data-line': G.id }, null, lay(sg.L));
+});
+const ICO = k => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(HD.iconSVG(k, 48));
+const idG = el('g', { 'data-layer': 'ids', style: 'display:none' });
+function put(p, layer) {
+  REC[p.id] = p;
+  const [nx, nz] = HD.NV[p.n] || [0, 0], x = PX(p.x) + nx * 14, y = PY(p.z) + nz * 14, sz = p.L === 'box' && p.k !== 'jb' ? 30 : 22;
+  const im = el('image', { href: ICO(p.k), x: x - sz / 2, y: y - sz / 2, width: sz, height: sz, 'data-id': p.id }, null, lay(layer));
+  el('text', { x: x + sz / 2 + 1, y: y - 6, 'font-size': 10, 'font-weight': 700, fill: '#22313a', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }, p.id, idG);
+  return im;
+}
+HD.LIGHTS.forEach(l => put(l, 'light'));
+CALC.R.boxes.forEach(b => put(b, 'box'));
+HD.POINTS.forEach(p => put(p, p.L));
+s.appendChild(idG);
+
+/* слои */
+const LAYS = [...HD.LAYERS, { id: 'ids', n: 'Подписи id', c: '#22313a' }];
+const OFF = new Set(['ids', ...HD.PW, 'lvr']);
+const setL = (id, v) => { const g = id === 'ids' ? idG : layerG[id]; if (g) g.style.display = v ? '' : 'none'; v ? OFF.delete(id) : OFF.add(id); };
+document.getElementById('layers').innerHTML = LAYS.map(l => `<label><input type="checkbox" data-l="${l.id}" ${OFF.has(l.id) ? '' : 'checked'}><i style="background:${l.c}"></i>${l.n}</label>`).join('');
+document.getElementById('layers').addEventListener('change', e => setL(e.target.dataset.l, e.target.checked));
+// порядок слоёв: трассы под значками
+['furn', 'rad', ...HD.PW, 'lvr', 'light', 'box', 'sock', 'sw', 'lv'].forEach(id => layerG[id] && s.appendChild(layerG[id])); s.appendChild(idG);
+LAYS.forEach(l => setL(l.id, !OFF.has(l.id)));
+document.getElementById('kinds').innerHTML = Object.entries(HD.KINDS).map(([k, K]) => `<span><img src="${ICO(k)}" alt="">${esc(K.n)}</span>`).join('');
+
+/* подсказка */
+const tip = document.getElementById('tip'), mm = h => Math.round(h * 1000);
+const where = p => p.n === 'c' ? (p.k === 'pend' ? `низ ${mm(p.y)} мм от пола` : p.y > HD.H ? 'на чердаке' : 'на потолке') : p.n === 'r' ? 'на крыше' : `ось ${mm(p.h)} мм от чистого пола`;
+s.addEventListener('mousemove', e => {
+  const t = e.target.closest('[data-id],[data-line]'); if (!t) { tip.style.display = 'none'; return; }
+  let html;
+  if (t.dataset.id) { const p = REC[t.dataset.id], rn = HD.ROOM[p.room] ? HD.ROOM[p.room].name : '';
+    html = `<b>${esc(p.id)} · ${esc(HD.kindName(p))}</b><em>${esc(rn)} · ${where(p)} · ${esc(HD.wallInfo(p))} мм</em><br>Группа: ${esc(HD.groupLabel(p.g))}<br>${esc(p.d || '')}${p.lm != null && p.lm ? `<br><em>${p.lm} лм · ${p.K} K · Ra ${p.Ra} · ${p.W} Вт${p.ip ? ' · ' + p.ip : ''}</em>` : ''}`; }
+  else { const G = HD.GROUP[t.dataset.line]; html = `<b>${G.id}: ${esc(G.n)}</b><em>${esc(HD.groupLabel(G.id))}${CALC.len[G.id] ? ' · ~' + CALC.len[G.id] + ' м' : ''}</em>`; }
+  tip.innerHTML = html; tip.style.display = 'block'; tip.style.left = Math.min(e.clientX + 14, innerWidth - 340) + 'px'; tip.style.top = Math.min(e.clientY + 14, innerHeight - 140) + 'px';
+});
+s.addEventListener('mouseleave', () => tip.style.display = 'none');
+
+/* ---------- спецификация ---------- */
+const sw = HD.POINTS.filter(p => p.keys);
+const ctl = sc => sw.filter(p => p.keys.includes(sc)).map(p => p.id).join(', ') || (sc === 'cNight' ? 'датчик движения' : '');
+const rows = (head, data) => `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${data.map(r => `<tr>${r.map((c, i) => `<td${typeof c === 'number' ? ' class="n"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const ord = ['bedroom', 'children', 'kitchen', 'corridor', 'wardrobe', 'bath', 'cold', 'boiler', 'out'];
+const allPts = [...HD.POINTS, ...HD.LIGHTS, ...CALC.R.boxes].sort((a, b) => ord.indexOf(a.room) - ord.indexOf(b.room));
+const ptTable = rows(['id', 'комната', 'тип', 'стена · X от угла, мм', 'высота оси, мм', 'что подключается', 'группа'],
+  allPts.map(p => [`<img src="${ICO(p.k)}" alt="">${esc(p.id)}`, esc(HD.ROOM[p.room].name), esc(HD.kindName(p)), esc(HD.wallInfo(p)), p.n === 'c' ? (p.k === 'pend' ? 'низ ' + mm(p.y) : p.y > HD.H ? 'чердак' : 'потолок') : p.n === 'r' ? 'крыша' : mm(p.h), esc(p.d || (p.lm ? `${p.lm} лм, ${p.K} K` : '')), esc(p.g || '—')]));
+const roomsOf = gid => [...new Set([...HD.POINTS, ...HD.LIGHTS].filter(p => p.g === gid).map(p => HD.ROOM[p.room].name))].join(', ');
+const loadOf = Object.fromEntries(CALC.load.map(l => [l.g.id, l]));
+const grTable = rows(['группа', 'автомат', 'УЗО / диф', 'кабель ВВГнг(А)-LS', '~длина, м', 'помещения и приборы', 'Pуст, кВт', 'Kс', 'Pрасч, кВт'],
+  HD.GROUPS.filter(g => g.t !== 'lv').map(g => { const l = loadOf[g.id]; return [g.id, esc(g.a), esc(g.rcd || ''), esc(g.cab), CALC.len[g.id] || '—', `${esc(g.n)}<br><em>${esc(roomsOf(g.id))}</em>`, l ? +l.P.toFixed(2) : '—', l ? g.kc : '—', l ? +l.Pr.toFixed(2) : '—']; }));
+const lvTable = rows(['линия', 'кабель', '~длина, м', 'точки'], HD.GROUPS.filter(g => g.t === 'lv').map(g => [g.id + ' · ' + esc(g.n), esc(g.cab), CALC.len[g.id] || '—', HD.POINTS.filter(p => p.g === g.id).map(p => p.id).join(', ')]));
+const luxTable = rows(['комната', 'норма, лк', 'проект, лк (общий / всё вкл.)', 'светильники', 'K', 'Ra', 'управление'],
+  CALC.lux.map(x => { const scs = [...new Set(x.ls.map(l => l.sc))]; return [esc(x.room.name), `${x.E}<br><em>${esc(x.room.En)}</em>`, `<span class="${x.gen >= x.E ? 'ok' : 'bad'}">${x.gen}</span> / ${x.all}`,
+    scs.map(sc => { const ls = x.ls.filter(l => l.sc === sc); return `${esc(HD.SCENES[sc].n)}: ${ls.length} × ${esc(HD.KINDS[ls[0].k].n.toLowerCase())}${ls[0].lm ? ' ' + ls[0].lm + ' лм' : ''}`; }).join('<br>'),
+    [...new Set(x.ls.filter(l => l.K).map(l => l.K))].join(' / '), [...new Set(x.ls.filter(l => l.Ra).map(l => l.Ra))].join(' / '), scs.map(sc => `${esc(HD.SCENES[sc].n.split(': ').pop())} — ${ctl(sc)}`).join('<br>')]; }));
+const ph = CALC.ph;
+document.getElementById('spec').innerHTML = `
+<h2>1. Группы щита ЩР и нагрузка</h2>
+<p>Ввод однофазный 15 кВт → автомат 63 А ≈ 14,5 кВт. Сумма P<sub>уст</sub> = ${CALC.sumP.toFixed(1)} кВт, сумма P<sub>уст</sub>×K<sub>с</sub> = ${CALC.sumPr.toFixed(1)} кВт. Это не одновременная нагрузка, но зимний вечер реально даёт: котёл 9 + варочная 4,4 + духовка 1,75 + чайник 2 + прочее ~2 ≈ <b>19 кВт &gt; 14,5 кВт</b>. Поэтому в ЩР <b>реле приоритета нагрузки</b>: при токе ввода &gt; 58 А оно по очереди снимает водонагреватель, конвектор, сушильную и ступени котла (до 3 кВт): 3 + 4,4 + 1,75 + 2 + 2 ≈ 13,2 кВт. Водонагреватель греет ночью по таймеру.</p>
+${grTable}
+<h2>2. Слаботочные линии</h2>${lvTable}
+<h2>3. Освещение</h2>
+<p>Средняя освещённость — методом коэффициента использования: E = Φ·U·K<sub>з</sub>/S, U = ${HD.UF}, K<sub>з</sub> = ${HD.MF} [ПРАКТИКА, ориентировочно; точный расчёт — DIALux]. Пульсация драйверов ≤ 5 %.</p>
+${luxTable}
+<h2>4. Таблица точек</h2>
+<p>Стены по сторонам света: В — восточная (верх плана), З — западная, С — северная (лево), Ю — южная (право). X — от северного угла для В/З стен и от восточного для С/Ю стен, в мм. Для потолка — «от северной стены × от восточной».</p>
+${ptTable}`;
+}
+</script>
+</body>
+</html>
