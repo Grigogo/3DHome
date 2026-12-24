@@ -16,6 +16,7 @@ export type LightProps = {
 }
 
 export function Lighting({
+  doors,
   lit,
   toggleLight,
   trackRoom,
@@ -23,9 +24,9 @@ export function Lighting({
   ceiling,
   cut,
   visibility,
-}: LightProps & { ceiling: boolean; cut: boolean; visibility: Visibility }) {
+}: LightProps & { doors: readonly boolean[]; ceiling: boolean; cut: boolean; visibility: Visibility }) {
   const showWalls = visibility.blocks || visibility.putty || visibility.finish
-  useRoomLighting(lit)
+  useRoomLighting(lit, visibility, doors)
   const last = useRef('')
   useFrame(({ camera }) => {
     if (navigation === 'orbit') {

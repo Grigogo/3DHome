@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { masonry } from './masonry'
+import {useSurface} from './baked'
 import {
   foundationCells,
   foundationPiles,
@@ -148,27 +148,6 @@ function strips(
   g.computeBoundingSphere()
   return g
 }
-function mortarTexture() {
-  const size = 128
-  const data = new Uint8Array(size * size * 4)
-  let seed = 1873
-  for (let i = 0; i < size * size; i++) {
-    seed = (Math.imul(seed, 1664525) + 1013904223) | 0
-    const shade = 158 + ((seed >>> 24) % 30)
-    data[i * 4] = shade
-    data[i * 4 + 1] = shade - 1
-    data[i * 4 + 2] = shade - 4
-    data[i * 4 + 3] = 255
-  }
-  const texture = new THREE.DataTexture(data, size, size)
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping
-  texture.magFilter = THREE.LinearFilter
-  texture.minFilter = THREE.LinearMipmapLinearFilter
-  texture.generateMipmaps = true
-  texture.needsUpdate = true
-  return texture
-}
 export function Foundation({
   brick,
   strip,
@@ -178,6 +157,7 @@ export function Foundation({
   strip: boolean
   piles: boolean
 }) {
+  const concreteMap=useSurface('concrete'),brickMap=useSurface('brick')
   const resources = useMemo(() => {
     const concrete = strips(0.4, FOUNDATION_BOTTOM, FOUNDATION_TOP),
       plinth = strips(0.3, FOUNDATION_TOP, 0, 'sides'),
@@ -201,8 +181,6 @@ export function Foundation({
       plinth,
       plinthTop,
       piles,
-      texture: masonry(),
-      mortar: mortarTexture(),
     }
   }, [])
   useEffect(
@@ -210,10 +188,7 @@ export function Foundation({
       resources.concrete.dispose()
       resources.plinth.dispose()
       resources.plinthTop.dispose()
-      resources.mortar.dispose()
       resources.piles.dispose()
-      resources.texture.map.dispose()
-      resources.texture.bumpMap.dispose()
     },
     [resources],
   )
@@ -225,10 +200,10 @@ export function Foundation({
         castShadow
         receiveShadow
       >
-        <meshStandardMaterial color="#a5a49f" roughness={0.95} />
+        <meshStandardMaterial {...concreteMap} roughness={1} />
       </mesh>
       <mesh visible={piles} geometry={resources.piles} castShadow receiveShadow>
-        <meshStandardMaterial color="#a5a49f" roughness={0.95} />
+        <meshStandardMaterial {...concreteMap} roughness={1} />
       </mesh>
       <mesh
         visible={brick}
@@ -236,7 +211,7 @@ export function Foundation({
         castShadow
         receiveShadow
       >
-        <meshStandardMaterial map={resources.mortar} roughness={1} />
+        <meshStandardMaterial {...concreteMap} roughness={1} />
       </mesh>
       <mesh
         visible={brick}
@@ -245,10 +220,7 @@ export function Foundation({
         receiveShadow
       >
         <meshStandardMaterial
-          map={resources.texture.map}
-          bumpMap={resources.texture.bumpMap}
-          bumpScale={0.012}
-          roughness={0.9}
+          {...brickMap} roughness={1}
         />
       </mesh>
     </group>

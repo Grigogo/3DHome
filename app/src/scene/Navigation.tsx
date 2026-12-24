@@ -1,10 +1,14 @@
+import { rise, type Floors } from '../house/finishes'
+import type { Item } from '../catalog'
 import { aim } from './aim'
 import { MODEL } from '../house/model'
 import type { Door } from '../house/geometry'
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import {
+  furnitureCollision,
+  freePosition,
   blockedByDoors,
   blockedByWalls,
   EYE_HEIGHT,
@@ -13,6 +17,8 @@ import {
 } from './navigationGeometry'
 
 type Props = {
+  floors: Floors
+  furniture: Item[]
   interact: (door: Door) => void
   doors: readonly boolean[]
   lit: string[]
@@ -36,6 +42,7 @@ const keysUsed = new Set([
 ])
 
 export function Navigation({
+  floors, furniture,
   navigation,
   resetKey,
   interact,
@@ -59,18 +66,35 @@ export function Navigation({
     else interaction.current.toggleLight(hit.light)
   }
   const keys = useRef(new Set<string>())
+  const occupied = useMemo(() => furnitureCollision(furniture), [furniture])
+  useEffect(() => {
+    if(navigation==='walk'){
+      const {x,z}=camera.position
+      camera.position.y=groundHeight(x,z)+rise(floors,x,z)+EYE_HEIGHT
+      invalidate()
+    }
+  },[camera,floors,navigation,invalidate])
   const angles = useRef(new THREE.Euler(0, 0, 0, 'YXZ'))
   const dragging = useRef<{ id: number; x: number; y: number } | null>(null)
 
   useEffect(() => {
     keys.current.clear()
     if (navigation === 'walk') {
-      camera.position.set(6.18, EYE_HEIGHT, 6.4)
+      camera.position.set(6.18, EYE_HEIGHT+rise(floors,6.18,6.4), 6.4)
       camera.lookAt(6.18, EYE_HEIGHT, 3.96)
     }
     angles.current.setFromQuaternion(camera.quaternion, 'YXZ')
     invalidate()
   }, [camera, invalidate, navigation, resetKey])
+
+  useEffect(() => {
+    const { x, z } = camera.position
+    if (navigation !== 'walk' || !occupied(x, z)) return
+    const p = freePosition(x, z, (a, b) =>
+      occupied(a, b) || blockedByWalls(a, b) || blockedByDoors(a, b, scene))
+    camera.position.set(p.x, groundHeight(p.x, p.z) + rise(floors,p.x,p.z) + EYE_HEIGHT, p.z)
+    invalidate()
+  }, [camera, invalidate, navigation, occupied, resetKey, scene])
 
   useEffect(() => {
     const canvas = gl.domElement
@@ -83,6 +107,7 @@ export function Navigation({
     invalidate()
     const down = (e: KeyboardEvent) => {
       if (
+        document.querySelector('dialog[open]') ||
         e.altKey ||
         e.ctrlKey ||
         e.metaKey ||
@@ -226,9 +251,9 @@ export function Navigation({
         camera.position.z,
         direction.x,
         direction.z,
-        (x, z) => blockedByWalls(x, z) || blockedByDoors(x, z, scene),
+        (x, z) => occupied(x, z) || blockedByWalls(x, z) || blockedByDoors(x, z, scene),
       )
-      camera.position.set(p.x, groundHeight(p.x, p.z) + EYE_HEIGHT, p.z)
+      camera.position.set(p.x, groundHeight(p.x, p.z) + rise(floors,p.x,p.z) + EYE_HEIGHT, p.z)
     }
     invalidate()
   })

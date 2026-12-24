@@ -55,9 +55,10 @@ function Part({
       <meshStandardMaterial
         color={color}
         transparent={glass}
-        opacity={glass ? 0.22 : 1}
+        opacity={glass ? 0.36 : 1}
+        envMapIntensity={glass ? 0.55 : undefined}
         roughness={glass ? 0.05 : 1}
-        metalness={glass ? 0.1 : 0}
+        metalness={glass ? 0.55 : 0}
         depthWrite={!glass}
       />
     </mesh>

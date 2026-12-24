@@ -1,5 +1,11 @@
+import { FinishPanel } from './FinishPanel'
+import { emptyFloors, type Floors } from './house/finishes'
+import { useFurniture, Panel, Symbols } from './Furniture'
+import { Files } from './io/Files'
 import { useEffect, useMemo, lazy, Suspense, useRef, useState } from 'react'
 import {
+  Sun,
+  Sunset,
   Orbit,
   Plane,
   PersonStanding,
@@ -86,6 +92,12 @@ export function App() {
     window.setTimeout(() => URL.revokeObjectURL(url), 10000)
   }
   const [selected, choose] = useState('kitchen')
+  const [floors,setFloors] = useState<Floors>({})
+  const [project,setProject] = useState(false)
+  const [inspect,setInspect] = useState('')
+  const activeFloors = project ? floors : emptyFloors
+  const furniture = useFurniture(selected, choose)
+  function selectRoom(id: string) { furniture.focus(); choose(id) }
   const [layers, setLayers] = useState({
     dimensions: true,
     labels: true,
@@ -121,6 +133,7 @@ export function App() {
     sync()
     return () => document.removeEventListener('pointerlockchange', sync)
   }, [])
+  const [evening, setEvening] = useState(false)
   const [lit, setLit] = useState<string[]>([])
   const [location, trackRoom] = useState('')
   const activeRoom = navigation === 'orbit' ? selected : location
@@ -133,7 +146,7 @@ export function App() {
   useEffect(() => {
     if (!model) return
     const key = (e: KeyboardEvent) => {
-      if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || open) return
+      if (document.querySelector("dialog[open]") || e.repeat || e.ctrlKey || e.altKey || e.metaKey || open) return
       if (e.code === 'Escape' && document.pointerLockElement)
         document.exitPointerLock()
       if (e.code === 'KeyL' && activeRoom) toggleLight(activeRoom)
@@ -193,6 +206,7 @@ export function App() {
     }
     setNavigation('orbit')
     setCameraMode(mode)
+    setInspect('')
     setFocus(view)
     setSceneZoom(1)
     reset((k) => k + 1)
@@ -397,6 +411,27 @@ export function App() {
               )}
             </div>
           )}
+          <Files
+            onOpen={() => setOpen(false)}
+            current={{
+              floors, project, furniture: furniture.items, selected, layers, chosen, mode, top, cut, evening, lit,
+              openDoors: [...new Set(home.doors.filter(d => doors[d.index]).map(d => d.openingId))],
+            }}
+            apply={v => {
+              setFloors(v.floors)
+              setProject(v.project)
+              furniture.reset(v.furniture)
+              choose(v.selected)
+              setLayers(v.layers)
+              setVisibility(v.chosen)
+              setMode(v.mode)
+              setTop(v.top)
+              setCut(v.cut)
+              setEvening(v.evening)
+              setLit(v.lit)
+              setDoors(home.doors.map(d => v.openDoors.includes(d.openingId)))
+            }}
+          />
           <button
             className="export"
             onClick={exportPlan}
@@ -446,6 +481,10 @@ export function App() {
                   }
                 >
                   <HouseScene
+                    floors={activeFloors}
+                    inspect={inspect}
+                    furniture={furniture.items}
+                    evening={evening}
                     cameraMode={cameraMode}
                     prompt={setAction}
                     navigation={navigation}
@@ -562,7 +601,7 @@ export function App() {
                   transform: `translate(${pan.x}px,${pan.y}px) scale(${zoom})`,
                 }}
               >
-                <Plan {...layers} selected={selected} choose={choose} />
+                <Plan floors={activeFloors} {...layers} selected={selected} choose={selectRoom}><Symbols editor={furniture} /></Plan>
               </div>
             </div>
           </div>
@@ -637,6 +676,35 @@ export function App() {
           )}
         </section>
         <aside>
+          {model && mode==='inside' && <FinishPanel room={r} finish={floors[selected]}
+            project={project} toggle={setProject}
+            inspect={()=>{frame('house');setInspect(selected)}}
+            change={finish=>{
+              const next={...floors}
+              if(finish) next[selected]=finish
+              else delete next[selected]
+              setFloors(next)
+              setProject(true)
+              setVisibility(v=>({...v,plywood:true}))
+            }}/>}
+          {!model && <Panel editor={furniture} room={r.name} show={() => {
+            showMode('inside')
+            switchView(true)
+            frame('house')
+            setCameraMode('inside')
+          }} />}
+          {model && (
+            <div role="group" aria-label="Время суток" className="daytime">
+              <button aria-pressed={!evening} onClick={() => setEvening(false)}>
+                <Sun />
+                День
+              </button>
+              <button aria-pressed={evening} onClick={() => setEvening(true)}>
+                <Sunset />
+                Вечер
+              </button>
+            </div>
+          )}
           {model && (
             <details className="lighting-panel" open={navigation !== 'orbit'}>
               <summary>
@@ -730,7 +798,7 @@ export function App() {
                     <button
                       key={room.id}
                       aria-pressed={selected === room.id}
-                      onClick={() => choose(room.id)}
+                      onClick={() => selectRoom(room.id)}
                     >
                       <Icon />
                       {room.name}

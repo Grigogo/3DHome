@@ -1,3 +1,4 @@
+import { size, type Item } from '../catalog'
 import { MODEL } from '../house/model'
 import { MODEL_STAIRS, pointInFoot, treadOutline } from '../house/geometry'
 import * as THREE from 'three'
@@ -32,6 +33,31 @@ function circleRect(x: number, z: number, rect: Rect, radius: number) {
   const dx = x - Math.max(rect.x[0], Math.min(x, rect.x[1]))
   const dz = z - Math.max(rect.z[0], Math.min(z, rect.z[1]))
   return dx * dx + dz * dz < radius * radius
+}
+
+export function furnitureCollision(items: readonly Item[]) {
+  const bounds = items.map((item): Rect => {
+    const [w, d] = size(item)
+    return {
+      x: [item.x - w / 2, item.x + w / 2],
+      z: [item.z - d / 2, item.z + d / 2],
+    }
+  })
+  return (x: number, z: number) => bounds.some(rect => circleRect(x, z, rect, BODY_RADIUS))
+}
+
+// A new layout can cover the starting point or the current camera.
+export function freePosition(x: number, z: number, blocked: (x: number, z: number) => boolean) {
+  if (!blocked(x, z)) return { x, z }
+  for (let step = 1; step <= 80; step++) {
+    for (let i = 0; i < 32; i++) {
+      const angle = i * Math.PI / 16
+      const nx = x + Math.cos(angle) * step * .1
+      const nz = z + Math.sin(angle) * step * .1
+      if (!blocked(nx, nz)) return { x: nx, z: nz }
+    }
+  }
+  return { x: -1, z: 4 }
 }
 
 export function blockedByWalls(x: number, z: number, radius = BODY_RADIUS) {

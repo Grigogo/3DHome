@@ -1,3 +1,4 @@
+import {useSurface} from './baked'
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -111,53 +112,18 @@ function pieces(id: FloorLayer) {
   return merged
 }
 
-function timber(id: FloorLayer) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 1024
-  canvas.height = 512
-  const ctx = canvas.getContext('2d')!
-  ctx.fillStyle =
-    id === 'plywood' ? '#dbbd92' : id === 'board' ? '#d3a370' : '#b98859'
-  ctx.fillRect(0, 0, 1024, 512)
-  let seed = 73
-  const rand = () => (seed = Math.imul(seed, 16807) >>> 0) / 4294967296
-  for (let i = 0; i < 820; i++) {
-    const v = rand() * 512
-    ctx.lineWidth = 0.3 + rand() * 1.6
-    ctx.strokeStyle =
-      rand() > 0.4 ? 'rgba(99,50,19,.11)' : 'rgba(255,240,188,.23)'
-    ctx.beginPath()
-    for (let u = 0; u <= 1024; u += 4) {
-      const a = (u * Math.PI) / 512
-      const y =
-        v +
-        Math.sin(a * 2 + v * 0.027) * 6 +
-        Math.sin(a * 4 + v * 0.039) * 2 +
-        Math.sin(a + v * 0.012) * 9 +
-        rand() * 0.7
-      ctx.lineTo(u, y)
-    }
-    ctx.stroke()
-  }
-  const map = new THREE.CanvasTexture(canvas)
-  map.wrapS = map.wrapT = THREE.RepeatWrapping
-  map.colorSpace = THREE.SRGBColorSpace
-  map.anisotropy = 4
-  return map
-}
 function Layer({ id }: { id: FloorLayer }) {
   const geometry = useMemo(() => pieces(id), [id])
-  const map = useMemo(() => timber(id), [id])
+  const wood=useSurface(id==='plywood'?'plywood':'pine')
   useEffect(
     () => () => {
       geometry.dispose()
-      map.dispose()
     },
-    [geometry, map],
+    [geometry],
   )
   return (
     <mesh geometry={geometry} receiveShadow castShadow>
-      <meshStandardMaterial map={map} vertexColors roughness={0.87} />
+      <meshStandardMaterial {...wood} color={id==='joist'?'#cba47a':id==='board'?'#ebc494':'#fffaf1'} vertexColors roughness={1} />
     </mesh>
   )
 }

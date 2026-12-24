@@ -860,3 +860,159 @@ dd {
   padding: 3px 8px;
   border-radius: 5px;
 }
+.daytime {
+  display: flex;
+  gap: 4px;
+  background: #eff1ef;
+  margin: 18px 20px 4px;
+  padding: 4px;
+  border-radius: 12px;
+}
+.daytime button {
+  flex: 1;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 9px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.daytime button[aria-pressed='true'] {
+  background: white;
+  color: var(--clay);
+  box-shadow: 0 1px 5px #1625201a;
+}
+.daytime button:last-child[aria-pressed='true'] {
+  background: #303955;
+  color: #fff3da;
+}
+.daytime button:last-child[aria-pressed='true'] svg {
+  color: #ffbd7b;
+}
+@media (max-width: 1000px) {
+  aside .daytime {
+    order: 4;
+    margin: 12px 16px 4px;
+  }
+}
+
+.project-file {
+  width: min(400px, 94vw);
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.project-file::backdrop { background: #16231f63; }
+.project-file h2 { margin: 6px 0 22px; }
+.project-file button:first-child { float: right; width: 44px; }
+.project-file button, .project-file input {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  padding: 0 12px;
+  font: inherit;
+  margin-top: 8px;
+}
+.project-file > button:first-child { margin-top: 0; }
+.project-file p { line-height: 1.55; color: #50605c; }
+.project-file section, .project-file [role=status]:not(:empty) {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 1200px) {
+  .actions > button span { display: none; }
+}
+@media (max-width: 400px) {
+  header .brand { display: none; }
+  header .actions { gap: 2px; }
+  header .view-switch { margin-left: 0; }
+}
+
+.furn {
+  padding: 18px 16px;
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.furn h2 { margin: 0; font-size: 17px; }
+.furn > div { display: flex; gap: 6px; }
+.furn label { min-width: 0; font-size: 12px; }
+.furn button, .furn select, .furn input:not([type=checkbox]) {
+  min-width: 0;
+  border-radius: 8px;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 5px;
+  min-height: 36px;
+  flex: 1;
+  justify-content: center;
+  color: inherit;
+  font: inherit;
+}
+.furn input[type=number] { width: 100%; }
+.furn button { white-space: nowrap; flex: auto; }
+.furn div:first-of-type button { background: var(--ink); color: white; }
+.furn strong { color: #b42d18; }
+.furn button:disabled { opacity: .45; }
+@media (max-width: 900px) { .furn { order: 1; } }
+
+.furn > .furn-size {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.furn-size label {
+  display: grid;
+  gap: 4px;
+}
+.furn-size label input[type=number] {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.finish-panel {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.finish-panel h2 { font-size: 16px; margin: 0 0 4px; }
+.finish-panel strong { margin-top: 6px; }
+.finish-panel p, .finish-panel small { margin: 0; line-height: 1.45; color: #53615d; }
+.finish-panel small { background: #faf4ea; padding: 10px; border-radius: 8px; color: #704f29; }
+.floor-pair { display:flex; gap:6px; }
+.finish-panel :is(button,select,input) {
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: white;
+  font: inherit;
+  color: inherit;
+}
+.floor-pair button { flex:1; justify-content:center; font-weight:700; }
+.finish-panel button[aria-pressed=true] { color: #ad370d; background: #fff1e8; border-color: #f5be9e; }
+.finish-panel button:disabled { opacity:.45; }
+.floor-stage b { width:20px; text-align:center; }
+.finish-panel input { padding:2px; }
+@media (max-width:900px) { .finish-panel { order: 1; } }
+.floor-section {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 8px 10px 0;
+  background: #f1f4f4;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.floor-section::before {
+  content: '';
+  height: 12px;
+  background: repeating-linear-gradient(#d8bb96 0 2px, #a68057 2px 3px);
+}

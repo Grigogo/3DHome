@@ -1,4 +1,9 @@
-import { Canvas, useThree } from '@react-three/fiber'
+import { FinishFloor } from './FinishFloor'
+import { emptyFloors, thickness, type Floors } from '../house/finishes'
+import { Furnishings } from './Furnishings'
+import type { Item } from '../catalog'
+import {useSurface} from './baked'
+import { Canvas, useThree, useLoader } from '@react-three/fiber'
 import { useLayoutEffect, useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -20,7 +25,13 @@ import type { Visibility } from '../house/visibility'
 
 import { Navigation } from './Navigation'
 import { Lighting, type LightProps } from './Lighting'
+import Daylight from './Daylight'
+const noFurniture: Item[] = []
 interface Props extends LightProps {
+  floors: Floors
+  inspect: string
+  furniture: Item[]
+  evening: boolean
   cameraMode: Mode
   prompt: (text: string) => void
   doors: readonly boolean[]
@@ -38,76 +49,46 @@ interface Props extends LightProps {
 }
 
 // The textures are generated locally, so the model does not depend on external assets.
-function makeTexture(kind: string) {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 512
-  const c = canvas.getContext('2d')!
-  const colors: Record<string, string> = {
-    oak: '#b99a75',
-    oakLight: '#d0b99a',
-    tile: '#c4bdb1',
-    tileBath: '#ddd9d0',
-    tileDark: '#969892',
-    concrete: '#aaa9a3',
-    ground: '#a3ae91',
+function Lawn() {
+  const [map, normalMap] = useLoader(THREE.TextureLoader, ['diff','nor_gl'].map(
+    kind => import.meta.env.BASE_URL + 'environment/grass_ground_' + kind + '_1k.jpg',
+  ))
+  map.colorSpace = THREE.SRGBColorSpace
+  for (const texture of [map, normalMap]) {
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping
+    texture.repeat.set(48, 48)
+    texture.anisotropy = 8
   }
-  c.fillStyle = colors[kind] || colors.oak
-  c.fillRect(0, 0, 512, 512)
-  let seed = 2345
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647
-    return seed / 2147483647
-  }
-  if (kind === 'ground') {
-    for (let i = 0; i < 46000; i++) {
-      const x = rand() * 512,
-        y = rand() * 512
-      const shade = Math.sin((x * Math.PI) / 128) * Math.cos((y * Math.PI) / 64)
-      c.strokeStyle =
-        rand() + shade * 0.15 > 0.5
-          ? 'rgba(74,86,38,.26)'
-          : 'rgba(207,195,122,.32)'
-      c.beginPath()
-      c.moveTo(x, y)
-      c.lineTo(x + rand() * 5 - 2.5, y + rand() * 5)
-      c.stroke()
+  // Fade into the photographic horizon. Vary the tint at metre scale
+  // so the repeating 2.5 m scan does not form a grid in the distance.
+  const terrain = useMemo(() => {
+    const geo = new THREE.PlaneGeometry(120, 120, 128, 128)
+    const pos = geo.attributes.position
+    const colors = new THREE.BufferAttribute(new Float32Array(pos.count * 4), 4)
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i)
+      const patch = Math.sin(x * .7 + Math.sin(y)) * Math.cos(y * .83) +
+        .55 * Math.sin(x * 1.9 - y * 1.2) + .6 * Math.cos(x * .25 + y * .3)
+      const alpha = 1 - THREE.MathUtils.smoothstep(Math.hypot(x, y), 17, 56)
+      colors.setXYZW(i, .54 + patch * .1, .82 + patch * .09, .55 + patch * .06, alpha)
     }
-  }
-  for (let i = 0; i < 7000; i++) {
-    const a = rand() * 0.07
-    c.fillStyle =
-      rand() > 0.5 ? `rgba(255,255,255,${a})` : `rgba(45,40,30,${a})`
-    c.fillRect(rand() * 512, rand() * 512, 1 + rand() * 2, 1 + rand() * 2)
-  }
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping
-  texture.anisotropy = 8
-  return texture
-}
-function Surface({
-  kind,
-  width,
-  depth,
-}: {
-  kind: string
-  width: number
-  depth: number
-}) {
-  const map = useMemo(() => {
-    const t = makeTexture(kind)
-    t.repeat.set(width / 2, depth / 2)
-    return t
-  }, [kind, width, depth])
-  useEffect(() => () => map.dispose(), [map])
-  return <meshStandardMaterial map={map} roughness={0.88} />
+    geo.setAttribute('color', colors)
+    return geo
+  }, [])
+  useEffect(() => () => terrain.dispose(), [terrain])
+  return <>
+    <primitive object={terrain} attach="geometry" />
+    <meshStandardMaterial map={map} normalMap={normalMap} vertexColors transparent
+      normalScale={[.55,.55]} roughness={1} fog={false} />
+  </>
 }
 function CameraControls({
+  inspect,
   resetKey,
   zoom,
   focus,
   mode,
-}: Pick<Props, 'resetKey' | 'zoom' | 'focus' | 'mode'>) {
+}: Pick<Props, 'inspect' | 'resetKey' | 'zoom' | 'focus' | 'mode'>) {
   const { camera, gl, invalidate, size } = useThree()
   const controls = useMemo(() => new OrbitControls(camera), [camera])
   const previousZoom = useRef(zoom || 1)
@@ -139,7 +120,12 @@ function CameraControls({
     let distance: number
     controls.maxPolarAngle = focus === 'soffit' ? 2.35 : Math.PI / 2 - 0.02
     controls.enablePan = true
-    if (focus === 'arch') {
+    const room = HOUSE_GEOMETRY.rooms.find(r=>r.id===inspect)
+    if(room) {
+      controls.target.set((room.x[0]+room.x[1])/2,0,(room.z[0]+room.z[1])/2)
+      direction.set(.085,1,.16)
+      distance = Math.min(2.55, fit((room.z[1]-room.z[0])*.48,(room.x[1]-room.x[0])*.53))
+    } else if (focus === 'arch') {
       controls.target.set(6.18, 1.25, 3.96)
       direction.set(0.025, 0.015, 1)
       distance = Math.min(3.78, fit(1.51, 1.26))
@@ -165,8 +151,8 @@ function CameraControls({
       distance = fit(0.63, 1.04)
     } else if (mode === 'house') {
       controls.target.set(7.15, 1.76, 3.74)
-      direction.set(0.57, 0.59, 1)
-      distance = fit(8.1, 11.6)
+      direction.set(0.57, 0.145, 1)
+      distance = fit(6.0, 10.4)
     } else if (mode === 'foundation' || mode === 'floor') {
       controls.target.set(7.15, mode === 'foundation' ? -0.95 : 0, 4)
       direction.set(0.41, mode === 'foundation' ? 0.62 : 1.12, 1)
@@ -187,6 +173,7 @@ function CameraControls({
     camera,
     controls,
     resetKey,
+    inspect,
     focus,
     mode,
     size.width,
@@ -222,6 +209,9 @@ function selectionBorder(w: number, d: number) {
   return frame
 }
 function Model({
+  floors,
+  furniture,
+  evening,
   navigation,
   lit,
   toggleLight,
@@ -235,7 +225,7 @@ function Model({
   cut,
   visibility,
   fineShadows,
-}: Omit<Props, 'cameraMode' | 'prompt' | 'focus' | 'zoom' | 'resetKey'>) {
+}: Omit<Props, 'inspect' | 'cameraMode' | 'prompt' | 'focus' | 'zoom' | 'resetKey'>) {
   const { gl, invalidate } = useThree()
   const showRoof = visibility.roof
   const ceiling = visibility.ceiling
@@ -248,39 +238,14 @@ function Model({
   useLayoutEffect(() => {
     gl.shadowMap.needsUpdate = true
     invalidate()
-  }, [gl, invalidate, cut, visibility, resolution, mode, top])
+  }, [gl, invalidate, floors, furniture, cut, visibility, resolution, mode, top, evening])
 
-  // Центрируем карту теней на доме, сохраняя прежнее направление солнца.
-  const sunTarget = useMemo(() => {
-    const target = new THREE.Object3D()
-    target.position.set(7.15, 0, 3)
-    return target
-  }, [])
   return (
     <>
-      <color attach="background" args={['#e5eced']} />
-      <fog attach="fog" args={['#e5eced', 34, 86]} />
-      <hemisphereLight args={['#f6f9ff', '#d0b89d', 1.25]} />
-      <primitive object={sunTarget} />
-      {/* Смещение глубины задано в долях диапазона камеры. Держим его меньше миллиметра. */}
-      <directionalLight
-        target={sunTarget}
-        position={[-1.85, 14, 15]}
-        intensity={2.5}
-        castShadow
-        shadow-mapSize={[resolution, resolution]}
-        shadow-radius={1.45}
-        shadow-camera-near={6}
-        shadow-camera-far={36}
-        shadow-camera-left={-11}
-        shadow-camera-right={11}
-        shadow-camera-top={11}
-        shadow-camera-bottom={-11}
-        shadow-bias={-0.000015}
-        shadow-normalBias={0.0006}
-      />
+      <Daylight evening={evening} resolution={resolution} />
       {visibility.ground && (
         <mesh
+          renderOrder={-1}
           rotation={[-Math.PI / 2, 0, 0]}
           position={[
             7.15,
@@ -289,8 +254,7 @@ function Model({
           ]}
           receiveShadow
         >
-          <planeGeometry args={[240, 240]} />
-          <Surface kind="ground" width={120} depth={120} />
+          <Lawn />
         </mesh>
       )}
       <Foundation
@@ -299,6 +263,11 @@ function Model({
         piles={visibility.piles}
       />
       <Floor visible={visibility} />
+       {HOUSE_GEOMETRY.rooms.map(room=>{
+        const finish=floors[room.id]
+        return finish && <FinishFloor key={room.id} room={room} finish={finish}/>
+      })}
+      <Furnishings items={furniture} floors={floors} />
       {navigation === 'orbit' &&
         visibility.plywood &&
         mode !== 'floor' &&
@@ -314,7 +283,7 @@ function Model({
               key={room.id}
               position={[
                 (room.x[0] + room.x[1]) / 2,
-                HOUSE_GEOMETRY.levels.floor,
+                HOUSE_GEOMETRY.levels.floor + thickness(floors[room.id]),
                 (room.z[0] + room.z[1]) / 2,
               ]}
             >
@@ -347,6 +316,7 @@ function Model({
         doors={visibility.doors}
       />
       <Lighting
+        doors={doors}
         navigation={navigation}
         lit={lit}
         toggleLight={toggleLight}
@@ -413,13 +383,12 @@ function Stairs() {
       ),
     [],
   )
-  const texture = useMemo(() => makeTexture('concrete'), [])
-  useEffect(() => () => texture.dispose(), [texture])
+  const cement=useSurface('concrete')
   return (
     <>
       {treads.map((geometry, i) => (
         <mesh key={i} geometry={geometry} receiveShadow castShadow>
-          <meshStandardMaterial map={texture} roughness={0.93} />
+          <meshStandardMaterial {...cement} roughness={1} />
         </mesh>
       ))}
     </>
@@ -428,6 +397,9 @@ function Stairs() {
 const shadowOptions = { type: THREE.PCFShadowMap, autoUpdate: false }
 
 export default function HouseScene({
+  floors, inspect,
+  furniture,
+  evening,
   cameraMode,
   prompt,
   navigation,
@@ -447,6 +419,9 @@ export default function HouseScene({
   resetKey,
   zoom,
 }: Props) {
+  const furnished = (mode === 'house' || mode === 'inside') && visibility.plywood
+  const visibleItems = furnished ? furniture : noFurniture
+  const visibleFloors = furnished ? floors : emptyFloors
   return (
     <Canvas
       dpr={[1, 1.6]}
@@ -458,6 +433,7 @@ export default function HouseScene({
     >
       {navigation === 'orbit' ? (
         <CameraControls
+          inspect={inspect}
           mode={cameraMode}
           focus={focus}
           resetKey={resetKey}
@@ -465,6 +441,8 @@ export default function HouseScene({
         />
       ) : (
         <Navigation
+          floors={visibleFloors}
+          furniture={visibleItems}
           doors={doors}
           lit={lit}
           toggleLight={toggleLight}
@@ -475,6 +453,9 @@ export default function HouseScene({
         />
       )}
       <Model
+        floors={visibleFloors}
+        furniture={visibleItems}
+        evening={evening}
         navigation={navigation}
         lit={lit}
         toggleLight={toggleLight}

@@ -1,3 +1,4 @@
+import { layout, type Floors } from './house/finishes'
 import { MODEL_STAIRS, treadOutline } from './house/geometry'
 
 import { MODEL as home } from './house/model'
@@ -37,13 +38,15 @@ function Measure({
 }
 
 type Props = {
+  floors?: Floors
+  children?: React.ReactNode
   selected: string
   choose: (id: string) => void
   dimensions: boolean
   labels: boolean
 }
 
-export function Plan({ selected, choose, dimensions, labels }: Props) {
+export function Plan({ floors, children, selected, choose, dimensions, labels }: Props) {
   const [east, west] = home.foot
   const w = east.x[1] * 100,
     d = west.z[1] * 100,
@@ -102,6 +105,7 @@ export function Plan({ selected, choose, dimensions, labels }: Props) {
         </g>
       ))}
       {home.rooms.map((r) => {
+        const finish=floors?.[r.id]
         const b = box(r),
           wood = r.floor.startsWith('oak')
         return (
@@ -113,6 +117,10 @@ export function Plan({ selected, choose, dimensions, labels }: Props) {
           >
             <rect {...b} fill={wood ? '#fbf7ef' : '#f1f3f1'} />
             <rect {...b} fill={wood ? 'url(#wood)' : 'url(#tile)'} />
+            {finish && layout(r,finish).map((p,i)=><rect key={i} x={100*p.x} y={100*p.z}
+              width={100*p.w} height={100*p.d}
+              fill={p.layer==='base'?'#aaa8a2':p.layer==='joint'?'#fff':finish.color}
+              stroke={p.layer==='face'?'#5555':'none'} strokeWidth={.5}/>)}
           </g>
         )
       })}
@@ -211,6 +219,7 @@ export function Plan({ selected, choose, dimensions, labels }: Props) {
           </>
         )}
       </g>
+      {children}
     </svg>
   )
 }

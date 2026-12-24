@@ -122,7 +122,7 @@ function extrude(
   return geo
 }
 const unitBox = new THREE.BoxGeometry().toNonIndexed()
-function mapWallUV(geo: THREE.BufferGeometry) {
+function mapWallUV(geo: THREE.BufferGeometry, offset: number) {
   const p = geo.getAttribute('position'),
     n = geo.getAttribute('normal'),
     uv = geo.getAttribute('uv')
@@ -132,7 +132,7 @@ function mapWallUV(geo: THREE.BufferGeometry) {
       ny = Math.abs(n.getY(i))
     const u = nx > 0.7 ? p.getZ(i) : p.getX(i)
     const v = ny > 0.7 ? p.getZ(i) : p.getY(i)
-    uv.setXY(i, u / 1.02, v / 0.42)
+    uv.setXY(i, u / 1.54 + offset, v / 0.77 + offset * 5)
   }
 }
 function combine(items: THREE.BufferGeometry[]): THREE.BufferGeometry {
@@ -374,7 +374,7 @@ export function buildWalls(
               (high + low) / 2,
               axis === 'x' ? mid : center,
             )
-            if (!joint) mapWallUV(piece)
+            mapWallUV(piece, joint ? 0 : Math.sin(left * 139 + y0 * 47) * 0.48)
             const target = joint ? masonry : blocks
             target.push(piece)
           }
